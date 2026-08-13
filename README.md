@@ -1,0 +1,2 @@
+# -RNG-Luck-Simulator
+llkk
