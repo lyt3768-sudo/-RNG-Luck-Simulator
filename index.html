@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RNG 運氣模擬器</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, "Noto Sans TC", sans-serif;
+  background: linear-gradient(135deg, #14142b, #30205c);
+  color: white;
+  min-height: 100vh;
+}
+
+main {
+  max-width: 680px;
+  margin: auto;
+  padding: 18px;
+}
+
+.card {
+  background: #ffffff12;
+  border: 1px solid #ffffff20;
+  border-radius: 22px;
+  padding: 18px;
+  margin: 12px 0;
+}
+
+h1 {
+  text-align: center;
+}
+
+.sub {
+  text-align: center;
+  color: #bbb;
+}
+
+.wheelbox {
+  height: 310px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.wheel {
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  border: 8px solid white;
+  box-shadow: 0 0 28px #0008;
+
+  background:
+    conic-gradient(
+      #ffd43b 0 1%,
+      #a66cff 1% 10%,
+      #555 10% 100%
+    );
+
+  transition:
+    transform 3s cubic-bezier(.12,.75,.15,1);
+}
+
+.pointer {
+  position: absolute;
+  top: 2px;
+  z-index: 3;
+
+  border-left: 13px solid transparent;
+  border-right: 13px solid transparent;
+  border-top: 28px solid #ff5470;
+}
+
+.result {
+  text-align: center;
+  font-size: 25px;
+  font-weight: bold;
+  min-height: 38px;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+}
+
+button {
+  border: 0;
+  border-radius: 13px;
+  padding: 13px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  padding: 11px;
+  background: #ffffff0d;
+  border-radius: 10px;
+  margin: 7px 0;
+}
+
+.history {
+  max-height: 250px;
+  overflow: auto;
+}
+
+.history div {
+  padding: 8px;
+  border-bottom: 1px solid #ffffff15;
+}
+
+.clear {
+  width: 100%;
+  background: #ff5470;
+  color: white;
+}
+
+.hint {
+  text-align: center;
+  color: #aaa;
+  font-size: 13px;
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<div class="card">
+
+<h1>🎰 RNG 運氣模擬器</h1>
+
+<div class="sub">
+手機版｜抽獎・機率・統計・紀錄
+</div>
+
+<div class="wheelbox">
+
+<div class="pointer"></div>
+
+<div id="wheel" class="wheel"></div>
+
+</div>
+
+<div id="result" class="result">
+按下按鈕開始抽獎
+</div>
+
+<div class="buttons">
+
+<button onclick="draw(1)">
+抽 1 次
+</button>
+
+<button onclick="draw(10)">
+抽 10 次
+</button>
+
+<button onclick="draw(100)">
+抽 100 次
+</button>
+
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h2>🎯 中獎機率</h2>
+
+<div id="odds"></div>
+
+</div>
+
+
+<div class="card">
+
+<h2>📊 抽獎統計</h2>
+
+<div id="stats"></div>
+
+</div>
+
+
+<div class="card">
+
+<h2>📜 歷史紀錄</h2>
+
+<div id="history" class="history"></div>
+
+<br>
+
+<button class="clear" onclick="clearAll()">
+清除所有紀錄
+</button>
+
+</div>
+
+<p class="hint">
+紀錄會自動儲存在你的裝置
+</p>
+
+</main>
+
+
+<script>
+
+/* =========================
+   抽獎選項
+========================= */
+
+const opts = [
+
+  ["🌟 傳說", 1],
+
+  ["💎 稀有", 9],
+
+  ["🍀 普通", 90]
+
+];
+
+
+/* =========================
+   讀取之前的紀錄
+========================= */
+
+let counts =
+  JSON.parse(
+    localStorage.getItem
